@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0d0e15">
+    <title>Speedometer</title>
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Outfit:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- iOS support -->
+    <link rel="apple-touch-icon" href="assets/icon.svg">
+    <meta name="apple-mobile-web-app-status-bar" content="#0d0e15">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <h1>Velocity</h1>
+                </div>
+                <div class="status-indicator">
+                    <span id="gps-status" class="gps-searching"></span>
+                    <span id="gps-text">Acquiring GPS...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Speedometer Dial -->
+        <main>
+            <div class="dial-container">
+                <svg class="progress-ring" width="300" height="300">
+                    <defs>
+                        <linearGradient id="gradient" x1="0%" y1="100%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#00f2fe" />
+                            <stop offset="100%" stop-color="#4facfe" />
+                        </linearGradient>
+                        <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                            <feGaussianBlur stdDeviation="8" result="blur" />
+                            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                        </filter>
+                    </defs>
+                    <circle class="progress-ring__background" stroke="#1a1c29" stroke-width="12" fill="transparent" r="130" cx="150" cy="150"/>
+                    <circle id="progress-ring__circle" class="progress-ring__circle" stroke="url(#gradient)" stroke-width="12" fill="transparent" r="130" cx="150" cy="150" stroke-linecap="round" filter="url(#glow)"/>
+                </svg>
+                
+                <div class="speed-readout">
+                    <div id="speed-value" class="speed-value">0</div>
+                    <div class="unit-toggle" id="unit-toggle">
+                        <span class="unit active" data-unit="kmh">km/h</span>
+                        <span class="unit" data-unit="mph">mph</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card glassmorphism">
+                    <div class="stat-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Max Speed</span>
+                        <span class="stat-value" id="max-speed">0 <small id="max-unit">km/h</small></span>
+                    </div>
+                </div>
+                
+                <div class="stat-card glassmorphism">
+                    <div class="stat-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <circle cx="12" cy="12" r="6"/>
+                            <circle cx="12" cy="12" r="2"/>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Accuracy</span>
+                        <span class="stat-value" id="accuracy">-- <small>m</small></span>
+                    </div>
+                </div>
+
+                <div class="stat-card glassmorphism">
+                    <div class="stat-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Heading</span>
+                        <span class="stat-value" id="heading">--<small>°</small></span>
+                    </div>
+                </div>
+
+                <div class="stat-card glassmorphism">
+                    <div class="stat-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
+                            <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
+                            <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Distance</span>
+                        <span class="stat-value" id="distance">0.00 <small id="dist-unit">km</small></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="error-message" class="error-toast hidden">
+                Location access denied or unavailable.
+            </div>
+        </main>
+    </div>
+
+    <!-- Script -->
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "Velocity Speedometer",
+  "short_name": "Velocity",
+  "description": "Premium GPS Speedometer Progressive Web App",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0d0e15",
+  "theme_color": "#0d0e15",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "192x192 512x512"
+    }
+  ]
+}
